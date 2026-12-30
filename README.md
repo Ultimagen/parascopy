@@ -185,30 +185,6 @@ and `key=value` information. Coordinates are 1-based and inclusive.
 | `hmm_paths` | Copy number profiles learned in training, used by the HMM to estimate agCN. |
 | `psv` | Position that differs between the copies, used to estimate psCN. |
 
-### `main` and `duplication`
-
-`main` defines *which region is analyzed*, while `duplication` lines define *where the other copies of its parts are*.
-Parascopy overlays the duplications on `main` and splits it wherever the set of copies changes.
-For example, this is the start of the PMS2 model (hg38, chr7):
-```
-main             5926230 |--------------------------------------------- ...
-dup ix=0   5910849 |----------| 5927044
-dup ix=1                          5927112 |--------------| 5930879
-dup ix=2                                        5930753 |-------------- ...
-```
-
-| Part of `main` | Duplications | Result |
-|---|---|---|
-| 5926230-5927044 | ix=0 | 2 copies |
-| 5927045-5927111 | none | not duplicated, skipped |
-| 5927112-5930752 | ix=1 | 2 copies |
-| 5930753-5930879 | ix=1, ix=2 | 3 copies |
-
-Duplications are copied from the genome-wide homology table without trimming, so they can extend beyond `main`.
-
-**Note:** lines are sorted by start position, so `main` is **not always the first line**: in the PMS2 model,
-the first line is a `duplication` that starts before `main`. Always find the `main` line by its label.
-
 Precomputed data
 ----------------
 
