@@ -45,26 +45,32 @@ def _get_model_files(input_paths):
     return filenames
 
 
+def _get_main_region(filename):
+    """
+    Return the region from the `main` line of a model file.
+
+    Lines are sorted by start position, so `main` is not necessarily the first line:
+    a duplication can start before it.
+    """
+    with gzip.open(filename, 'rt') as f:
+        for line in f:
+            fields = line.split()
+            if fields and fields[0] == 'main':
+                return _parse_region(fields[1])
+    raise ValueError(f'Cannot find the "main" line in the model file "{filename}"')
+
+
 def create_hom_regions_bed(model_paths, output_file):
     """
-    Extract homologous regions from model files and write to BED file.
+    Extract the main region of each model file and write them to a BED file.
 
     Args:
         model_paths: List of directories or files containing model files (.gz)
         output_file: Output BED file path
     """
     model_files = _get_model_files(model_paths)
-    regions = []
 
-    for filename in model_files:
-        try:
-            with gzip.open(filename, 'rt') as f:
-                first_line = f.readline().strip()
-                region_str = first_line.split()[1]
-                region_tuple = _parse_region(region_str)
-                regions.append(region_tuple)
-        except (IndexError, ValueError) as e:
-            sys.stderr.write(f'Warning: Cannot parse region from "{filename}": {e}\n')
+    regions = [_get_main_region(filename) for filename in model_files]
 
     sorted_regions = _sort_regions(regions)
 

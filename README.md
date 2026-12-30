@@ -17,6 +17,7 @@ Table of contents
     * [Input files](#input-files)
 * [Visualizing output](#visualizing-output)
 * [Output files](#output-files)
+* [Model files](#model-files)
 * [Precomputed data](#precomputed-data)
 * [Test dataset](#test-dataset)
 * [Frequently asked questions](#frequently-asked-questions)
@@ -164,6 +165,25 @@ Output files
 Copy number variation analysis (`parascopy cn|cn-using`) produces a range of files, described [here](docs/cn_output.md).
 
 Variant calling produces regular `VCF` files, additional information can be found [here](docs/call_output.md).
+
+Model files
+-----------
+
+`parascopy cn` writes one gzipped, tab-separated model file per locus to `<output>/model/<locus>.gz`,
+which can later be passed to `parascopy cn-using`.
+Each line has four columns: label, `region1` (on the analyzed copy), `regions2` (other copies and their strand, or `*`)
+and `key=value` information. Coordinates are 1-based and inclusive.
+
+| Label | Description |
+|---|---|
+| `main` | Region the model was built for, with its name and training parameters. Exactly one per file. |
+| `duplication` | Row of the homology table: pairwise alignment between `region1` and one other copy. |
+| `skip_region` | Region excluded from the analysis. |
+| `const_region` | Stretch of `main` where the set of homologous copies does not change. |
+| `region_group` | `const_region`s that share the same copies and are analyzed together; can have gaps. |
+| `window` | Small bin (~100 bp) where read depth is measured. |
+| `hmm_paths` | Copy number profiles learned in training, used by the HMM to estimate agCN. |
+| `psv` | Position that differs between the copies, used to estimate psCN. |
 
 Precomputed data
 ----------------
